@@ -7,6 +7,7 @@
   /** Release asset: not subject to the GitHub API's 60 requests/hour per network limit. */
   const LATEST_MANIFEST = "https://github.com/dadaharii/amps-library-app/releases/latest/download/latest.json";
   const DOWNLOAD_PAGE = "https://amps-ebook-api.onrender.com/download/";
+  const WEB_VERSION_URL = "https://dadaharii.github.io/amps-library-web/app-version.json";
   const STORE_KEY = "amps-update-check";
   const CHECK_EVERY_MS = 5 * 60 * 1000;
   const SNOOZE_MS = 24 * 60 * 60 * 1000;
@@ -19,6 +20,10 @@
 
   function currentVersion() {
     return String(window.AmpsBuildFlags?.appVersion || "").trim();
+  }
+
+  function webVersion() {
+    return String(window.AmpsBuildFlags?.webVersion || "").trim();
   }
 
   function isAndroidApp() {
@@ -130,7 +135,23 @@
     document.head.appendChild(st);
   }
 
-  function showBanner(latest, current) {
+  async function applyWebUpdate(latest) {
+    try {
+      if (navigator.serviceWorker?.getRegistrations) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.unregister()));
+      }
+      if (window.caches?.keys) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+    } catch (_) { /* reload still replaces the page */ }
+    const next = new URL(latest.url, location.href);
+    next.searchParams.set("v", latest.version);
+    location.replace(next.href);
+  }
+
+  function showBanner(latest, current, opts = {}) {
     if (updateFlowActive) return;
     document.getElementById("ampsUpdateBanner")?.remove();
     injectStyles();
@@ -151,7 +172,9 @@
       </div>
       <div class="amps-update-actions">
         <button type="button" class="btn btn-ghost btn-sm" id="ampsUpdateLater">Later</button>
-        ${inApp
+        ${opts.web
+          ? `<button type="button" class="btn btn-gold btn-sm" id="ampsUpdateGet">Update</button>`
+          : inApp
           ? `<button type="button" class="btn btn-gold btn-sm" id="ampsUpdateGet">Update now</button>`
           : `<a class="btn btn-gold btn-sm" id="ampsUpdateGet" href="${esc(latest.url)}" target="_blank" rel="noopener">Download update</a>`}
       </div>`;
@@ -164,7 +187,8 @@
       el.remove();
     });
     document.getElementById("ampsUpdateGet").addEventListener("click", () => {
-      if (inApp) runInAppUpdate(latest, el);
+      if (opts.web) applyWebUpdate(latest);
+      else if (inApp) runInAppUpdate(latest, el);
       else el.remove();
     });
   }
@@ -282,10 +306,53 @@
    * Returns the latest release info when an update is available, else null.
    * opts.launch skips the resume throttle; opts.manual always reports a result.
    */
+  async function fetchPublishedWeb() {
+    const res = await fetch(WEB_VERSION_URL + "?t=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) throw new Error("Update check failed: " + res.status);
+    const data = await res.json();
+    const version = String(data.version || "").trim();
+    if (!version) throw new Error("Update check failed");
+    return {
+      version,
+      title: data.title || "AMPS Library",
+      notes: String(data.notes || ""),
+      url: String(data.webUrl || "https://dadaharii.github.io/amps-library-web/amps-reader/amps-reader.html"),
+    };
+  }
+
+  async function checkWeb(opts = {}) {
+    const current = webVersion();
+    const manual = !!opts.manual;
+    const s = loadStore();
+    const now = Date.now();
+    const throttled = s.webLastChecked && now - s.webLastChecked < CHECK_EVERY_MS;
+    if (!opts.force && !manual && !opts.launch && throttled) return null;
+
+    let latest;
+    try {
+      latest = await fetchPublishedWeb();
+    } catch (_) {
+      if (manual) showStatus("Could not check for updates", "Check your internet connection and try again.");
+      return null;
+    }
+    s.webLastChecked = now;
+    saveStore(s);
+    if (current && latest.version === current) {
+      if (manual) showStatus("You have the latest version", "AMPS Library is up to date.");
+      return null;
+    }
+    if (!current && !manual && !opts.launch) return null;
+    const snoozed = s.snoozedVersion === latest.version && now < (s.snoozedUntil || 0);
+    if (updateFlowActive || (document.getElementById("ampsUpdateBanner") && !manual)) return latest;
+    if (!snoozed || opts.launch || opts.force || manual) showBanner(latest, current || "an older copy", { web: true });
+    return latest;
+  }
+
   async function check(opts = {}) {
+    if (!isAndroidApp()) return checkWeb(opts);
     const current = currentVersion();
     const manual = !!opts.manual;
-    if (!opts.force && !manual && (!isAndroidApp() || !current)) return null;
+    if (!opts.force && !manual && !current) return null;
     const s = loadStore();
     const now = Date.now();
     const throttled = s.lastChecked && now - s.lastChecked < CHECK_EVERY_MS && !s.pendingVersion;
@@ -376,5 +443,5 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
 
-  window.AmpsUpdateCheck = { check, isNewer, currentVersion, showInstallHint, isAndroidApp };
+  window.AmpsUpdateCheck = { check, isNewer, currentVersion, webVersion, showInstallHint, isAndroidApp };
 })();

@@ -1,0 +1,7 @@
+{
+  "version": "2026.11.04.1",
+  "title": "AMPS Library",
+  "notes": "- Reminder one month before the library year ends, with a link to pay for another year.\n- The app asks you to update whenever a new version is published.",
+  "webUrl": "https://dadaharii.github.io/amps-library-web/amps-reader/amps-reader.html",
+  "downloadUrl": "https://amps-ebook-api.onrender.com/download/"
+}
