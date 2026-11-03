@@ -4810,6 +4810,7 @@
         <button type="button" class="icon-btn" id="btnSearch" aria-label="Search">⌕</button>
       </header>
       ${state.route === "read" ? "" : textSizeBarHtml()}
+      ${state.route === "read" ? "" : (window.AmpsLicense?.renewalBannerHtml?.() || "")}
       <main class="main ${opts?.className || ""}">${content}</main>
       <nav class="bottomnav" aria-label="Main">
         <a href="#library" class="nav-item ${active === "library" ? "active" : ""}"><span>📚</span>${T("library")}</a>

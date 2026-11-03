@@ -46,9 +46,10 @@
         deviceRegistered: false,
         maxDevices: 1,
         entitlements: [],
-        subscriptions: [],
-        hasAccess: false,
-      };
+      subscriptions: [],
+      renewal: null,
+      hasAccess: false,
+    };
     }
     if (!Array.isArray(api.state.license.entitlements)) api.state.license.entitlements = [];
     if (!Array.isArray(api.state.license.subscriptions)) api.state.license.subscriptions = [];
@@ -115,6 +116,7 @@
     const lic = ensureLicenseState();
     if (Array.isArray(data?.entitlements)) lic.entitlements = data.entitlements;
     if (Array.isArray(data?.subscriptions)) lic.subscriptions = data.subscriptions;
+    lic.renewal = data?.renewal || null;
     if (data?.hasAccess != null) lic.hasAccess = !!data.hasAccess;
   }
 
@@ -165,6 +167,7 @@
       maxDevices: 1,
       entitlements: [],
       subscriptions: [],
+      renewal: null,
       hasAccess: false,
     };
     api.saveState();
@@ -422,6 +425,52 @@
     return false;
   }
 
+  const PURCHASE_URL = "https://ampspublication.com/amps-library";
+
+  function renewalNotice() {
+    const lic = ensureLicenseState();
+    if (!lic.valid) return null;
+    const server = lic.renewal;
+    if (server && server.periodEnd) {
+      if (!server.remind) return null;
+      const date = new Date(server.periodEnd);
+      if (!Number.isNaN(date.getTime())) {
+        return {
+          endsOn: date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }),
+          url: server.purchaseUrl || PURCHASE_URL,
+        };
+      }
+    }
+    const subs = Array.isArray(lic.subscriptions) ? lic.subscriptions : [];
+    let latest = null;
+    subs.forEach((sub) => {
+      const status = String(sub?.status || "ACTIVE").toUpperCase();
+      if (!["ACTIVE", "TRIALING", "PAST_DUE"].includes(status)) return;
+      const raw = sub.periodEnd || sub.period_end || sub.accessUntil;
+      if (!raw) return;
+      const date = new Date(raw);
+      if (Number.isNaN(date.getTime())) return;
+      if (!latest || date > latest) latest = date;
+    });
+    if (!latest) return null;
+    const daysLeft = Math.floor((latest.getTime() - Date.now()) / 86400000);
+    if (daysLeft < 0 || daysLeft > 30) return null;
+    return {
+      endsOn: latest.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }),
+      url: PURCHASE_URL,
+    };
+  }
+
+  function renewalBannerHtml() {
+    const notice = renewalNotice();
+    if (!notice) return "";
+    return `<a class="renew-banner" href="${esc(notice.url)}" style="display:block;margin:0;padding:12px 16px;background:#0f766e;color:#fff;text-decoration:none;font-weight:700;text-align:center;line-height:1.4;">Your library year ends on ${esc(notice.endsOn)}. Pay for another year.</a>`;
+  }
+
+  function purchaseLinkHtml() {
+    return `<p class="muted" style="margin-top:12px;"><a href="${esc(PURCHASE_URL)}">Buy or renew the library</a></p>`;
+  }
+
   function settingsSectionHtml() {
     const lic = ensureLicenseState();
     const base = getApiBase();
@@ -449,6 +498,7 @@
         ${lic.licenseKey && lic.valid ? `<p class="license-key-display"><code>${esc(lic.licenseKey)}</code></p>` : ""}
         ${entLine}
         ${lic.lastChecked ? `<p class="muted license-status-meta">Last verified ${new Date(lic.lastChecked).toLocaleString()}</p>` : ""}
+        ${purchaseLinkHtml()}
         <div class="license-status-actions">
           <button type="button" class="btn btn-gold btn-sm" id="btnLicenseActivate">Activate / update</button>
           <button type="button" class="btn btn-ghost btn-sm" id="btnLicenseRefresh">Verify status</button>
@@ -529,5 +579,7 @@
     bindSettingsSection,
     deviceId,
     clearLicense,
+    renewalBannerHtml,
+    purchaseUrl: PURCHASE_URL,
   };
 })();
