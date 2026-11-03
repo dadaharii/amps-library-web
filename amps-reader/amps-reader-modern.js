@@ -181,6 +181,7 @@
       <div class="stats-inline"><span>${todayMin} min today</span> · <span>${streak} day streak</span> · <span>${due} study due</span></div>
       <div class="hero-actions">
         ${d ? `<button type="button" class="btn btn-gold" data-read-daily="${api.esc(d.bookId)}" data-ch="${api.esc(d.chapterId)}">Start today's discourse</button>` : ""}
+        <a class="btn btn-gold" href="https://ampspublication.com/amps-library" target="_blank" rel="noopener">Buy</a>
         <a class="btn btn-ghost" href="#audio">Audio mode</a>
       </div>
     </section>`;

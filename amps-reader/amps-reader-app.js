@@ -5520,6 +5520,7 @@
         <div class="hero-actions">
           <a href="#today" class="btn btn-gold">Open Today</a>
           <a href="#smart-search" class="btn btn-ghost">Smart Search</a>
+          <a class="btn btn-gold" href="https://ampspublication.com/amps-library" target="_blank" rel="noopener">Buy</a>
         </div>
         ${window.AmpsLicense?.libraryNoticeHtml?.() || ""}
       </section>

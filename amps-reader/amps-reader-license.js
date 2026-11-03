@@ -246,6 +246,7 @@
           <p class="license-eyebrow">Premium eBook</p>
           <h1>Unlock AMPS Reader</h1>
           <p class="license-lead">Enter the email and license key from your purchase confirmation to access the full sacred library on this device.</p>
+          <p style="margin:1rem 0 0;"><a class="btn btn-gold" href="https://ampspublication.com/amps-library" target="_blank" rel="noopener">Buy</a></p>
           <div class="license-features">
             <div class="license-feature"><span>📚</span><div><strong>Full library</strong><small>162+ books offline</small></div></div>
             <div class="license-feature"><span>☁️</span><div><strong>Cloud sync</strong><small>Progress across devices</small></div></div>
