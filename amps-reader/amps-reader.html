@@ -3380,6 +3380,24 @@
       margin: 1rem auto 0;
       background: var(--surface);
     }
+    .quote-image-preview {
+      position: fixed;
+      inset: 0;
+      z-index: 400;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      padding: max(0.75rem, env(safe-area-inset-top)) 0.75rem max(0.75rem, env(safe-area-inset-bottom));
+      background: rgba(12, 10, 8, 0.92);
+    }
+    .quote-image-preview-bar { display: flex; justify-content: flex-start; flex: 0 0 auto; }
+    .quote-image-preview img {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+    }
     .quote-color-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -3839,7 +3857,7 @@
   <script src="amps-reader-source-qa.js?v=askfree5"></script>
   <script src="amps-reader-concepts.js"></script>
   <script src="amps-reader-tts-diagnostics.js"></script>
-<script src="amps-reader-modern.js?v=buy-link1"></script>
+<script src="amps-reader-modern.js?v=quote-back1"></script>
   <script src="amps-reader-productivity.js?v=studySum1"></script>
   <script src="amps-reader-socratic.js"></script>
   <script src="presentation-builder/slide-content.js"></script>

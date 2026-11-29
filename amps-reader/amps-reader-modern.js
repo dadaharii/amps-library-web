@@ -823,14 +823,38 @@
     }
   }
 
+  function closeQuotePreview() {
+    const layer = document.getElementById("quoteImagePreview");
+    if (!layer) return;
+    const img = layer.querySelector("img");
+    if (img?.src?.startsWith("blob:")) URL.revokeObjectURL(img.src);
+    layer.remove();
+    document.removeEventListener("keydown", onQuotePreviewKey);
+  }
+
+  function onQuotePreviewKey(e) {
+    if (e.key === "Escape") closeQuotePreview();
+  }
+
   async function openQuoteImage() {
     const status = document.getElementById("quoteDownloadStatus");
     const blob = await quoteBlob();
-    if (!blob) return;
+    if (!blob) {
+      if (status) status.textContent = "Could not open the image.";
+      return;
+    }
+    closeQuotePreview();
     const url = URL.createObjectURL(blob);
-    const opened = window.open(url, "_blank");
-    if (status) status.textContent = opened ? "Image opened." : "Popup blocked. Try Download PNG.";
-    setTimeout(() => URL.revokeObjectURL(url), 15000);
+    const layer = document.createElement("div");
+    layer.id = "quoteImagePreview";
+    layer.className = "quote-image-preview";
+    layer.innerHTML = `<div class="quote-image-preview-bar"><button type="button" class="btn btn-gold" id="quoteImageClose">Back</button></div><img alt="Quote card" src="">`;
+    const img = layer.querySelector("img");
+    img.src = url;
+    layer.querySelector("#quoteImageClose").addEventListener("click", closeQuotePreview);
+    document.body.appendChild(layer);
+    document.addEventListener("keydown", onQuotePreviewKey);
+    if (status) status.textContent = "";
   }
 
   async function renderTeacher() {
