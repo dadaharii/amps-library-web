@@ -2339,7 +2339,60 @@
     }).join("");
   }
 
+  function renderGlossedShloka(p) {
+    const glosses = Array.isArray(p?.wordGlosses) ? p.wordGlosses : [];
+    if (!glosses.length) return "";
+    const lines = [];
+    let line = [];
+    const glossButton = (g) => {
+      const word = String(g.word || "").trim();
+      const meaning = String(g.meaning || "").trim();
+      if (!word || !meaning) return "";
+      const end = String(g.end || "");
+      return `<button type="button" class="shloka-word" aria-label="${esc(word + ": " + meaning)}">` +
+        `${esc(word)}${end ? `<span class="shloka-word-end">${esc(end)}</span>` : ""}` +
+        `<span class="shloka-word-tip" role="tooltip">${esc(meaning)}</span></button>`;
+    };
+    glosses.forEach((g) => {
+      if (g?.lineBreak && line.length) {
+        lines.push(line);
+        line = [];
+      }
+      const button = glossButton(g);
+      if (!button) return;
+      if (g.tight && line.length) line[line.length - 1].push(button);
+      else line.push([button]);
+    });
+    if (line.length) lines.push(line);
+    const verse = lines.map(groups =>
+      `<span class="shloka-line shloka-dev">${groups.map(parts =>
+        parts.length > 1 ? `<span class="shloka-sandhi">${parts.join("")}</span>` : parts[0]
+      ).join(" ")}</span>`
+    ).join("");
+    const bhavartha = String(p.bhavartha || "").trim();
+    const meaning = bhavartha
+      ? `<span class="shloka-bhavartha"><span class="shloka-bhavartha-label">भावार्थ</span>${esc(bhavartha)}</span>`
+      : "";
+    return `<span class="shloka-verse-block shloka-glossed">${verse}</span>${meaning}`;
+  }
+
+  function placeShlokaWordTip(word) {
+    const tip = word?.querySelector?.(".shloka-word-tip");
+    if (!tip) return;
+    const hidden = getComputedStyle(tip).display === "none";
+    if (hidden) tip.style.display = "block";
+    tip.style.transform = "translateX(-50%)";
+    const pad = 10;
+    const rect = tip.getBoundingClientRect();
+    let shift = 0;
+    if (rect.width > 0 && rect.left < pad) shift = pad - rect.left;
+    else if (rect.width > 0 && rect.right > window.innerWidth - pad) shift = (window.innerWidth - pad) - rect.right;
+    if (shift) tip.style.transform = `translateX(calc(-50% + ${shift}px))`;
+    if (hidden) tip.style.display = "";
+  }
+
   function renderShlokaBody(p, opts) {
+    if (Array.isArray(p?.wordGlosses) && p.wordGlosses.length) return renderGlossedShloka(p);
     const inline = !!(opts && opts.inline);
     const prefs = getShlokaScriptPrefs();
     const blocks = buildShlokaBlocks(p, prefs);
@@ -2357,6 +2410,23 @@
     }
     return body + renderShlokaReferences(p.references) + renderShlokaSources(p);
   }
+
+  document.addEventListener("pointerover", e => {
+    const word = e.target.closest?.(".shloka-word");
+    if (word) placeShlokaWordTip(word);
+  });
+  document.addEventListener("click", e => {
+    const wordBtn = e.target.closest?.(".shloka-word");
+    if (!wordBtn) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const willOpen = !wordBtn.classList.contains("is-open");
+    document.querySelectorAll(".shloka-word.is-open").forEach(el => el.classList.remove("is-open"));
+    if (willOpen) {
+      wordBtn.classList.add("is-open");
+      placeShlokaWordTip(wordBtn);
+    }
+  });
 
   function renderDiscourseRomanShloka(text, ch) {
     const fmt = window.AmpsShlokaFormat;

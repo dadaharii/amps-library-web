@@ -1,4 +1,4 @@
-const CACHE = "amps-library-v161";
+const CACHE = "amps-library-v162";
 const ASSETS = [
   "./",
   "./amps-reader/amps-reader.html",

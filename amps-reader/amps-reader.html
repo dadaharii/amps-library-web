@@ -3681,6 +3681,85 @@
       color: #1a1410;
       border-color: transparent;
     }
+    .shloka-glossed {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.2rem;
+      max-width: 100%;
+    }
+    .shloka-glossed .shloka-line {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.15em 0.45em;
+      max-width: 100%;
+    }
+    .shloka-word {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+      margin: 0;
+      padding: 0.05em 0.12em;
+      border: 0;
+      border-bottom: 1px dotted currentColor;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      line-height: inherit;
+      cursor: help;
+      text-align: center;
+    }
+    .shloka-sandhi { display: inline-flex; max-width: 100%; }
+    .shloka-sandhi .shloka-word { padding-left: 0; padding-right: 0; }
+    .shloka-word-end { border-bottom: 0; }
+    .shloka-word-tip {
+      display: none;
+      position: absolute;
+      z-index: 40;
+      left: 50%;
+      bottom: calc(100% + 8px);
+      transform: translateX(-50%);
+      width: max-content;
+      max-width: min(17rem, calc(100vw - 24px));
+      box-sizing: border-box;
+      padding: 0.45rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      font-family: "Noto Sans Devanagari", "Noto Sans", sans-serif;
+      font-size: 0.82rem;
+      font-style: normal;
+      font-weight: 400;
+      line-height: 1.4;
+      text-align: left;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .shloka-word:hover .shloka-word-tip,
+      .shloka-word:focus-visible .shloka-word-tip { display: block; }
+    }
+    .shloka-word.is-open .shloka-word-tip,
+    .shloka-word:focus-visible .shloka-word-tip { display: block; }
+    .shloka-bhavartha {
+      display: block;
+      max-width: min(40rem, 100%);
+      margin: 0.9rem auto 0;
+      text-align: left;
+      font-style: normal;
+      font-size: 0.95rem;
+      line-height: 1.65;
+    }
+    .shloka-bhavartha-label {
+      display: block;
+      margin-bottom: 0.2rem;
+      color: var(--gold, #8b6914);
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+    }
   </style>
   <link rel="stylesheet" href="presentation-builder/presentation-builder.css" />
   <link rel="stylesheet" href="amps-reader-productivity.css?v=studySum1" />
@@ -3776,7 +3855,7 @@
     <script src="amps-reader-canonical-nav.js"></script>
     <script src="amps-reader-canonical-binding.js"></script>
     <script src="amps-reader-canonical-occurrences-index.js"></script>
-<script src="amps-reader-app.js?v=buy-link1"></script>
+<script src="amps-reader-app.js?v=218"></script>
   <script src="amps-reader-language-packs.js" defer></script>
   <script src="amps-reader-book-media.js"></script>
   <script src="amps-reader-section-notices.js"></script>

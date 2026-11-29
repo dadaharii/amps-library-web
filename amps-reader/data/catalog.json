@@ -5762,7 +5762,7 @@
       "seriesOrder": 4,
       "volume": "04",
       "chapterCount": 4,
-      "pointCount": 0,
+      "pointCount": 239,
       "glossaryCount": 0,
       "searchKeywords": [
         "सुभाषित संग्रह",
@@ -39200,8 +39200,8 @@
       "bookTitle": "सुभाषित संग्रह – खण्ड 4",
       "series": "Subhasita Samgraha",
       "author": "Shrii Shrii Anandamurti",
-      "datePlace": "भाद्र पूर्णिमा,",
-      "paraCount": 82
+      "datePlace": "भाद्र पूर्णिमा,\nभागलपुर।",
+      "paraCount": 47
     },
     {
       "id": "ananda-vacanamrtam-22-hi:ch-01",
@@ -39765,7 +39765,7 @@
       "series": "Subhasita Samgraha",
       "author": "Shrii Shrii Anandamurti",
       "datePlace": null,
-      "paraCount": 112
+      "paraCount": 81
     },
     {
       "id": "microvitum-in-a-nutshell-hi:ch21",
@@ -45045,7 +45045,7 @@
       "series": "Subhasita Samgraha",
       "author": "Shrii Shrii Anandamurti",
       "datePlace": "जेष्ठ पूर्णिमा, 1956",
-      "paraCount": 73
+      "paraCount": 53
     },
     {
       "id": "ananda-vacanamrtam-10-hi:ch-06",
@@ -45128,8 +45128,8 @@
       "bookTitle": "सुभाषित संग्रह – खण्ड 4",
       "series": "Subhasita Samgraha",
       "author": "Shrii Shrii Anandamurti",
-      "datePlace": "श्रावणी पूर्णिमा, 1956",
-      "paraCount": 74
+      "datePlace": "श्रावणी पूर्णिमा, 1956\nमाधोपुर, मुंगेर।",
+      "paraCount": 58
     },
     {
       "id": "ananda-vacanamrtam-11-hi:ch2",
@@ -49086,7 +49086,7 @@
     {
       "id": "subhasita-samgraha-04-hi",
       "title": "सुभाषित संग्रह – खण्ड 4",
-      "count": 341
+      "count": 239
     },
     {
       "id": "subhasita-samgraha-05-hi",
